@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WORD HEIST — steal a letter, crack the vault, turn the master key</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="brand">WORD&nbsp;HEIST</div>
+    <div class="hud-pills">
+      <span class="pill" id="hud-night">NIGHT – / 5</span>
+      <span class="pill" id="hud-score">SCORE 0</span>
+      <span class="pill pill-alarm">ALARM <span id="hud-alarm" class="pips"></span></span>
+    </div>
+  </header>
+
+  <div id="layout">
+    <main id="stage">
+
+      <section id="screen-title" class="screen">
+        <div class="door"><div class="door-ring"><span>W</span></div></div>
+        <h1 class="game-title">WORD HEIST</h1>
+        <p class="tagline">Steal <b>one letter</b> from every vault.<br>
+        Leave a <b>word</b> behind. Take the <b>master key</b>.</p>
+        <div class="title-buttons">
+          <button id="btn-play" class="btn btn-big">START THE HEIST</button>
+          <button id="btn-howto" class="btn">HOW TO PLAY</button>
+        </div>
+        <p class="fineprint">Five vaults. Twelve pips of alarm. One master key.<br>
+        Every run has a seed — the same seed always deals the same vaults.</p>
+      </section>
+
+      <section id="screen-howto" class="screen hidden">
+        <h2>HOW TO PLAY</h2>
+        <div class="rules">
+          <h3>THE JOB</h3>
+          <p>Five nights, five vaults. Every vault is a 5-letter word with a
+          letter worth stealing. Crack all five and get out — if the alarm
+          bar fills first, you are <b>BUSTED</b>.</p>
+          <h3>1 · PICK YOUR VAULT</h3>
+          <p>Each night offers two vaults. A <b>QUIET</b> vault has many ways
+          in and pays little. A <b>FORTIFIED</b> vault has very few ways in,
+          pays up to 70% more, and trips <b>+3 alarm</b> when it opens.
+          GUARDED vaults sit between. The card tells you the ways in, the
+          best loot and the alarm before you commit.</p>
+          <h3>2 · STEAL ONE LETTER</h3>
+          <p>Click a letter of the vault word to steal it. A letter whose
+          removal leaves no real word is welded in and cannot be taken.</p>
+          <h3>3 · CRACK IT</h3>
+          <p>Rearrange the four letters left behind into a real 4-letter
+          word. Rarer words pay more. A made-up word trips <b>+1 alarm</b> —
+          then try again.</p>
+          <h3>THE MASTER KEY</h3>
+          <p>Every letter you steal is kept in the panel on the right. After
+          the fifth vault, arrange your five stolen letters into a real
+          5-letter word to turn the master key: a fat bonus and
+          <b>THE PERFECT HEIST</b>. The panel always shows how many master
+          keys are still possible — never which ones. Steal with the key in
+          mind, not just the loot.</p>
+          <h3>CONTROLS</h3>
+          <p>Mouse: click vaults, letters and tiles. Keyboard: <b>1</b>/<b>2</b>
+          picks a vault, typing letters steals and arranges them,
+          <b>Backspace</b> takes a tile back, <b>Enter</b> cracks,
+          <b>Esc</b> clears.</p>
+          <p class="credit">Dictionary: SCOWL 2020.12.07, Copyright 2000–2020
+          Kevin Atkinson, used under its permissive licence. An original game
+          built for the make.fun word-game bounty — no network, no accounts,
+          the whole game is this page.</p>
+        </div>
+        <button id="btn-howto-back" class="btn">BACK</button>
+      </section>
+
+      <section id="screen-choice" class="screen hidden">
+        <h2 id="choice-title">NIGHT 1 — PICK YOUR VAULT</h2>
+        <p class="hint" id="choice-hint"></p>
+        <div id="vault-cards"></div>
+      </section>
+
+      <section id="screen-crack" class="screen hidden">
+        <h2 id="crack-title">CRACK THE VAULT</h2>
+        <p class="hint" id="crack-hint"></p>
+        <div id="vault-word"></div>
+        <div id="stolen-slot"></div>
+        <div id="answer-slots"></div>
+        <div id="tile-rack"></div>
+        <p id="crack-message" class="message"></p>
+        <div class="row-buttons">
+          <button id="btn-shuffle" class="btn">SHUFFLE</button>
+          <button id="btn-clear" class="btn">CLEAR</button>
+          <button id="btn-crack" class="btn btn-big">CRACK IT</button>
+        </div>
+      </section>
+
+      <section id="screen-master" class="screen hidden">
+        <h2>THE MASTER KEY</h2>
+        <p class="hint">Five letters in the bag. Arrange them into a real
+        5-letter word and turn the key — or walk away clean.</p>
+        <div id="master-slots"></div>
+        <div id="master-rack"></div>
+        <p id="master-message" class="message"></p>
+        <div class="row-buttons">
+          <button id="btn-master-clear" class="btn">CLEAR</button>
+          <button id="btn-master-go" class="btn btn-big">TURN THE KEY</button>
+          <button id="btn-master-leave" class="btn">LEAVE WITHOUT IT</button>
+        </div>
+      </section>
+
+      <section id="screen-result" class="screen hidden">
+        <h2 id="result-title">THE PERFECT HEIST</h2>
+        <p class="hint" id="result-line"></p>
+        <div id="result-list"></div>
+        <div id="result-score"></div>
+        <div class="row-buttons">
+          <button id="btn-again" class="btn btn-big">NEW HEIST</button>
+          <button id="btn-replay" class="btn">REPLAY THIS SEED</button>
+        </div>
+      </section>
+
+    </main>
+
+    <aside id="keypanel">
+      <h2>THE MASTER KEY</h2>
+      <div id="key-slots"></div>
+      <p id="key-count"></p>
+      <h3>THE HAUL</h3>
+      <div id="haul-list"><p class="dim">Nothing yet. The night is young.</p></div>
+    </aside>
+  </div>
+</div>
+
+<script src="src/rng.js"></script>
+<script src="src/word-data.js"></script>
+<script src="src/dictionary.js"></script>
+<script src="src/vaults.js"></script>
+<script src="src/game.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>

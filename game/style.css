@@ -1,0 +1,192 @@
+/* WORD HEIST — deep teal and antique gold, brass tiles and vault doors. */
+:root {
+  --teal-950: #06231f;
+  --teal-900: #08302a;
+  --teal-800: #0b3d35;
+  --teal-700: #115245;
+  --gold: #c9a227;
+  --gold-bright: #e8c95e;
+  --gold-dim: #8a6f1d;
+  --cream: #f3ead3;
+  --ink: #10201c;
+  --alarm: #e4572e;
+  --good: #7fc97f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 700px at 50% -10%, var(--teal-700), transparent),
+    radial-gradient(900px 900px at 85% 110%, #052019, transparent),
+    var(--teal-950);
+  color: var(--cream);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#app { max-width: 1180px; margin: 0 auto; padding: 18px 22px 30px; }
+
+/* ---- header / HUD ---- */
+#hud {
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 2px solid var(--gold-dim); padding-bottom: 10px;
+}
+.brand {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30px; font-weight: 700; letter-spacing: 3px; color: var(--gold-bright);
+}
+.hud-pills { display: flex; gap: 10px; align-items: center; }
+.pill {
+  border: 1px solid var(--gold-dim); border-radius: 999px;
+  padding: 5px 14px; font-size: 14px; letter-spacing: 1px; background: var(--teal-900);
+}
+.pips { display: inline-flex; gap: 3px; margin-left: 6px; vertical-align: middle; }
+.pip { width: 11px; height: 14px; border: 1px solid var(--gold-dim); border-radius: 2px; background: transparent; }
+.pip.on { background: var(--alarm); border-color: var(--alarm); }
+
+/* ---- layout ---- */
+#layout { display: flex; gap: 22px; margin-top: 20px; align-items: flex-start; }
+#stage {
+  flex: 1; min-height: 560px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.12));
+  border: 1px solid var(--teal-700); border-radius: 14px; padding: 26px 30px;
+}
+#keypanel {
+  width: 288px; flex: none;
+  border: 1px solid var(--gold-dim); border-radius: 14px; padding: 18px 20px;
+  background: var(--teal-900);
+}
+#keypanel h2 { font-size: 17px; margin: 0 0 12px; }
+#keypanel h3 { font-size: 13px; letter-spacing: 2px; color: var(--gold); margin: 18px 0 8px; }
+.screen.hidden { display: none; }
+h2 {
+  font-family: Georgia, "Times New Roman", serif; color: var(--gold-bright);
+  letter-spacing: 2px; margin: 0 0 10px; font-size: 26px;
+}
+.hint { color: #cfd8ce; margin: 0 0 16px; line-height: 1.45; }
+.dim { color: #9db3a8; font-size: 14px; }
+.message { min-height: 22px; font-size: 16px; color: var(--gold-bright); margin: 12px 0 4px; }
+.message.bad { color: var(--alarm); }
+.message.good { color: var(--good); }
+
+/* ---- buttons ---- */
+.btn {
+  font: inherit; letter-spacing: 1px; cursor: pointer;
+  color: var(--cream); background: var(--teal-800);
+  border: 1px solid var(--gold-dim); border-radius: 9px; padding: 10px 18px;
+}
+.btn:hover { border-color: var(--gold); color: var(--gold-bright); }
+.btn-big {
+  background: linear-gradient(180deg, #d9b83c, var(--gold));
+  color: var(--ink); font-weight: 700; border-color: var(--gold-bright);
+  padding: 13px 26px; font-size: 17px;
+}
+.btn-big:hover { color: #000; filter: brightness(1.07); }
+.btn:disabled { opacity: 0.45; cursor: default; filter: none; }
+.row-buttons { display: flex; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+
+/* ---- title screen ---- */
+#screen-title { text-align: center; padding-top: 16px; }
+.door { display: flex; justify-content: center; margin-bottom: 8px; }
+.door-ring {
+  width: 118px; height: 118px; border-radius: 50%;
+  border: 7px solid var(--gold); outline: 3px solid var(--gold-dim);
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle at 35% 30%, var(--teal-700), var(--teal-900));
+  font-family: Georgia, serif; font-size: 52px; color: var(--gold-bright);
+}
+.game-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 64px; margin: 6px 0 4px; letter-spacing: 6px; color: var(--gold-bright);
+}
+.tagline { font-size: 21px; line-height: 1.5; color: var(--cream); }
+.tagline b { color: var(--gold-bright); }
+.title-buttons { display: flex; gap: 14px; justify-content: center; margin: 20px 0 14px; }
+.fineprint { color: #9db3a8; font-size: 14px; line-height: 1.5; }
+
+/* ---- rules ---- */
+.rules { max-height: 430px; overflow-y: auto; padding-right: 8px; line-height: 1.5; }
+.rules h3 { color: var(--gold); letter-spacing: 1px; margin: 14px 0 4px; font-size: 15px; }
+.rules p { margin: 0 0 6px; color: #e7e0cb; }
+.rules .credit { color: #9db3a8; font-size: 13px; margin-top: 14px; }
+
+/* ---- letter tiles ---- */
+.tiles { display: flex; gap: 9px; flex-wrap: wrap; }
+.tile {
+  width: 56px; height: 66px; border-radius: 9px; border: 2px solid var(--gold-dim);
+  background: linear-gradient(180deg, #17493f, var(--teal-800));
+  color: var(--gold-bright);
+  font-family: Georgia, serif; font-size: 32px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; user-select: none; text-transform: uppercase;
+}
+.tile:hover { border-color: var(--gold-bright); }
+.tile.welded { opacity: 0.38; cursor: not-allowed; }
+.tile.stolen { visibility: hidden; }
+.tile.used { opacity: 0.25; pointer-events: none; }
+.tile.in-slot { background: linear-gradient(180deg, #d9b83c, var(--gold)); color: var(--ink); border-color: var(--gold-bright); }
+.slot {
+  width: 56px; height: 66px; border-radius: 9px;
+  border: 2px dashed var(--gold-dim); display: flex; align-items: center; justify-content: center;
+}
+.slot .tile { cursor: pointer; }
+
+/* ---- vault choice cards ---- */
+#vault-cards { display: flex; gap: 18px; }
+.vault-card {
+  flex: 1; border: 2px solid var(--gold-dim); border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.15));
+  padding: 18px; cursor: pointer;
+}
+.vault-card:hover { border-color: var(--gold-bright); }
+.vault-card .door-mini {
+  width: 74px; height: 74px; border-radius: 50%; border: 5px solid var(--gold);
+  display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+  background: radial-gradient(circle at 35% 30%, var(--teal-700), var(--teal-900));
+  font-size: 26px;
+}
+.vault-card .word { font-family: Georgia, serif; font-size: 37px; letter-spacing: 6px; color: var(--cream); margin: 2px 0 8px; }
+.tier {
+  display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: 2px;
+  padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; color: var(--ink);
+}
+.tier-quiet { background: #7fc97f; }
+.tier-guarded { background: var(--gold-bright); }
+.tier-fortified { background: var(--alarm); color: #fff; }
+.vault-card table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.vault-card td { padding: 3px 0; color: #d8dfd2; }
+.vault-card td:last-child { text-align: right; color: var(--gold-bright); font-weight: 700; }
+.vault-card .pick { margin-top: 12px; font-size: 13px; letter-spacing: 1px; color: #9db3a8; }
+
+/* ---- crack screen ---- */
+#vault-word { margin: 8px 0 4px; }
+#stolen-slot { display: flex; align-items: center; gap: 12px; margin: 14px 0 4px; min-height: 70px; }
+#stolen-slot .label { font-size: 13px; letter-spacing: 2px; color: var(--gold); }
+#answer-slots { display: flex; gap: 9px; margin: 16px 0 6px; }
+#tile-rack { display: flex; gap: 9px; margin: 10px 0; min-height: 66px; }
+
+/* ---- master key panel ---- */
+#key-slots { display: flex; gap: 7px; }
+.key-slot {
+  width: 44px; height: 52px; border-radius: 8px; border: 2px dashed var(--gold-dim);
+  display: flex; align-items: center; justify-content: center;
+  font-family: Georgia, serif; font-size: 25px; color: var(--teal-950);
+}
+.key-slot.full { background: linear-gradient(180deg, #d9b83c, var(--gold)); border: 2px solid var(--gold-bright); font-weight: 700; }
+#key-count { font-size: 15px; line-height: 1.5; margin: 12px 0 0; }
+#key-count b { color: var(--gold-bright); }
+#haul-list { font-size: 14px; line-height: 1.45; }
+#haul-list .haul-row { border-top: 1px solid var(--teal-700); padding: 6px 0; }
+#haul-list .haul-row b { color: var(--gold-bright); letter-spacing: 1px; }
+
+/* ---- master & result ---- */
+#master-slots { display: flex; gap: 9px; margin: 16px 0 6px; }
+#master-rack { display: flex; gap: 9px; margin: 10px 0; min-height: 66px; }
+#result-title { font-size: 36px; }
+#result-list { line-height: 1.6; }
+#result-list .haul-row { border-top: 1px solid var(--teal-700); padding: 7px 0; font-size: 16px; }
+#result-list b { color: var(--gold-bright); letter-spacing: 1px; }
+#result-score { font-size: 24px; margin: 18px 0 6px; line-height: 1.5; }
+#result-score .final { font-size: 40px; color: var(--gold-bright); font-family: Georgia, serif; }
