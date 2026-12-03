@@ -107,7 +107,7 @@ h2 {
 .fineprint { color: #9db3a8; font-size: 14px; line-height: 1.5; }
 
 /* ---- rules ---- */
-.rules { max-height: 430px; overflow-y: auto; padding-right: 8px; line-height: 1.5; }
+.rules { line-height: 1.45; }
 .rules h3 { color: var(--gold); letter-spacing: 1px; margin: 14px 0 4px; font-size: 15px; }
 .rules p { margin: 0 0 6px; color: #e7e0cb; }
 .rules .credit { color: #9db3a8; font-size: 13px; margin-top: 14px; }
