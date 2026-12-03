@@ -18,6 +18,12 @@ for (const [level, blob] of Object.entries(WH.WORDS5_BY_LEVEL)) {
 }
 words5.sort();
 
+// The presentation list: common words the game itself deals as vaults and
+// hides as the master-key target. Answers may come from the full lists
+// above; what the game presents is always a word a player can know.
+const vaultWords = WH.VAULT_WORDS.split(' ');
+const vaultWordSet = new Set(vaultWords);
+
 const sortedLetters = (w) => [...w].sort().join('');
 
 // anagram key -> every 4-letter word with those letters
@@ -67,6 +73,8 @@ WH.dictionary = {
   levelOf4: (w) => level4.get(w),
   levelOf5: (w) => level5.get(w),
   words5,
+  vaultWords,
+  isVaultWord: (w) => vaultWordSet.has(w),
   anagramsOf4: (letters) => anagram4.get(sortedLetters(letters)) ?? [],
   exitsOf,
   stealableLetters,

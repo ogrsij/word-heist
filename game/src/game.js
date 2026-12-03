@@ -9,7 +9,7 @@ const D = WH.dictionary;
 const V = WH.vaults;
 
 // ---- scoring knobs (tuned by the balance simulation) ----
-const ALARM_MAX = 12; // the alarm bar has 12 pips; fill it and you are caught
+const ALARM_MAX = V.ALARM_MAX; // the alarm bar has 12 pips; fill it and you are caught
 const LEVEL_BASE4 = { 10: 20, 20: 30, 35: 45, 40: 60, 50: 80, 55: 100, 60: 125, 70: 155 };
 const LEVEL_BASE5 = { 10: 40, 20: 60, 35: 90, 40: 120, 50: 160 };
 const MASTER_BASE = 400;
@@ -61,8 +61,9 @@ function newRun(seed) {
   };
 }
 
-// Master keys still reachable from here. While a vault is being cracked
-// the night's other vault is already gone, so it counts for nothing.
+// Master keys still reachable from here, on routes that stay under the
+// alarm bar. While a vault is being cracked the night's other vault is
+// already gone, so it counts for nothing.
 function masterCandidates(state) {
   if (state.phase === 'master' || state.phase === 'over') {
     let n = 0;
@@ -75,7 +76,24 @@ function masterCandidates(state) {
     nights = nights.slice();
     nights[state.night] = { a: state.current.vault, b: state.current.vault };
   }
-  return V.masterCandidateCount(nights, state.night, state.stolen);
+  return V.masterCandidateCount(nights, state.night, state.stolen, state.alarm);
+}
+
+// Master keys that would remain if, tonight, the player robbed `vault`
+// and stole `letter` from it — the number the choice and crack screens
+// show next to every letter, so a steal's effect on the key is never a
+// surprise. Zero also when that vault's alarm would end the run.
+function candidatesAfter(state, vault, letter) {
+  const alarm = state.alarm + V.tierOf(vault).alarm;
+  if (alarm >= ALARM_MAX) return 0;
+  const stolen = [...state.stolen, letter];
+  if (state.night >= 4) {
+    const key = D.sortedLetters(stolen.join(''));
+    let n = 0;
+    for (const w of D.words5) if (D.sortedLetters(w) === key) n++;
+    return n;
+  }
+  return V.masterCandidateCount(state.run.nights, state.night + 1, stolen, alarm);
 }
 
 function chooseVault(state, which) {
@@ -156,6 +174,7 @@ WH.game = {
   vaultOffer,
   newRun,
   masterCandidates,
+  candidatesAfter,
   chooseVault,
   submitCrack,
   submitMaster,

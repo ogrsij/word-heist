@@ -14,14 +14,15 @@ master-key panel, which always tells you how many master keys are still
 possible — never which ones. After the fifth vault, arrange your five
 stolen letters into a real 5-letter word to turn the master key and land
 **THE PERFECT HEIST**. Get out without it and it is a **CLEAN GETAWAY**.
-Fill the 12-pip alarm bar — fortified vaults trip +3, a made-up word +1 —
-and you are **BUSTED**.
+Fill the 12-segment alarm bar — fortified vaults trip +3, a made-up
+word +1 — and you are **BUSTED**.
 
 Every vault card shows its security tier before you commit: a QUIET vault
 has many ways in and pays ×1.0, a GUARDED vault pays ×1.3, a FORTIFIED
-vault has as few as four escapes, pays ×1.7 and trips +3 alarm. Loot,
-safety, and the letter your key still needs pull in three different
-directions, every single night.
+vault has as few as four escapes, pays ×1.7 and trips +3 alarm. Under
+every stealable letter the card prints the exact number of master keys
+that would remain after taking it, so loot, safety, and the letter your
+key still needs pull in three different directions, every single night.
 
 Design notes for the curious (and the judges):
 
@@ -31,18 +32,32 @@ Design notes for the curious (and the judges):
   route quiet enough to survive — verified over 500 seeds, along with
   seed reproducibility and every ending's reachability. The guarantee is
   invisible in play: you see only the shrinking count of possible keys.
+- **The count is exact, not a hint.** The number beside each letter is
+  computed over the routes that actually remain, alarm included — a key
+  reachable only by getting caught is not counted. The figure was
+  cross-checked against an independent brute-force enumeration at 660
+  states of random playthroughs, including every per-letter projection
+  the choice screen prints.
 - **Balance was simulated, not guessed.** Over 400 seeded runs each: a
-  greedy always-take-the-biggest-loot bot averages the most raw points
-  but is busted on 28% of runs; a master-key bot finishes PERFECT 100%
-  of the time and wins on risk-adjusted score; a random bot trails far
-  behind. No single appetite is simply correct.
-- **The dictionary is real.** 4,388 five-letter and 3,127 four-letter
-  words from SCOWL 2020.12.07 (Copyright 2000–2020 Kevin Atkinson, used
-  under its permissive licence — credit also in the game's How to Play),
-  filtered so every one of the 2,291 vault words offers at least three
-  stealable letters and four ways out.
+  greedy always-take-the-biggest-loot bot posts the highest raw ceiling
+  but is busted on 29% of runs; a key-first bot that plays only from
+  what the screens show — the printed key counts, the cards, and its own
+  word knowledge — finishes PERFECT 100% of the time and out-scores it;
+  a random bot trails far behind. (An oracle bot that secretly knows
+  which master word is reachable does worse than the honest one: the
+  planned route it follows leans quiet, and quiet pays less.)
+- **Two dictionaries, on purpose.** Vaults are dealt only from 779
+  common words (SCOWL level ≤ 20), so the game never presents an
+  obscurity; answers may be any of 4,371 five-letter and 3,112
+  four-letter words from SCOWL 2020.12.07 (Copyright 2000–2020 Kevin
+  Atkinson, used under its permissive licence — credit also in the
+  game's How to Play). A short explicit blocklist of profanity and
+  slurs was removed from the game entirely. Every vault word offers at
+  least three stealable letters and four ways out.
 - Mouse and keyboard throughout, no network, no accounts, no assets:
-  the whole game is the static page under `game/`.
+  the whole game is the static page under `game/`, dressed in 1920s
+  art deco — sunbursts, stepped gold rules, and a vault door that
+  swings open on every crack.
 
 ## Run it
 

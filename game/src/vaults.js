@@ -7,10 +7,15 @@
 
 const D = WH.dictionary;
 
-// A vault worth robbing: at least 3 different letters can be stolen from it
-// and they open at least 4 words between them, so the player always has a
-// real choice and more than one way out.
-const POOL = D.words5.filter((v) => {
+// The alarm bar has 12 pips; a crack that fills it ends the run, so a
+// master key only counts as reachable on a route that stays under it.
+const ALARM_MAX = 12;
+
+// A vault worth robbing: a common word (the presentation list — the game
+// never deals an obscurity), from which at least 3 different letters can
+// be stolen and they open at least 4 words between them, so the player
+// always has a real choice and more than one way out.
+const POOL = D.vaultWords.filter((v) => {
   const exits = D.exitsOf(v);
   let good = 0;
   let total = 0;
@@ -51,31 +56,41 @@ for (const v of POOL) {
 }
 
 // Every multiset of 5 stolen letters a player can end with, playing from
-// `night` onward with `stolen` already in the bag: walk both vaults of each
-// remaining night and every letter that can be stolen from each.
-function reachableFinalKeys(nights, night, stolen) {
+// `night` onward with `stolen` already in the bag and `alarm` pips already
+// lit: walk both vaults of each remaining night and every letter that can
+// be stolen from each. A branch dies the moment its alarm would fill the
+// bar — a key that can only be reached by getting caught is not reachable.
+function reachableFinalKeys(nights, night, stolen, alarm) {
   const found = new Set();
-  const walk = (n, bag) => {
+  const seen = new Set();
+  const walk = (n, bag, al) => {
     if (n >= nights.length) {
       found.add(D.sortedLetters(bag.join('')));
       return;
     }
+    const memo = `${n}|${D.sortedLetters(bag.join(''))}|${al}`;
+    if (seen.has(memo)) return;
+    seen.add(memo);
     for (const vault of [nights[n].a, nights[n].b]) {
+      const na = al + tierOf(vault).alarm;
+      if (na >= ALARM_MAX) continue;
       for (const ch of D.stealableLetters(vault)) {
         bag.push(ch);
-        walk(n + 1, bag);
+        walk(n + 1, bag, na);
         bag.pop();
       }
     }
   };
-  walk(night, stolen.slice());
+  walk(night, stolen.slice(), alarm);
   return found;
 }
 
 // How many real 5-letter words the stolen letters can still become, given
-// the nights left. Only the count is ever shown to the player, never words.
-function masterCandidateCount(nights, night, stolen) {
-  const finals = reachableFinalKeys(nights, night, stolen);
+// the nights left and the alarm already lit. This is an exact count over
+// the routes that actually remain — not a dictionary guess. Only the
+// count is ever shown to the player, never the words.
+function masterCandidateCount(nights, night, stolen, alarm) {
+  const finals = reachableFinalKeys(nights, night, stolen, alarm);
   let n = 0;
   for (const w of D.words5) if (finals.has(D.sortedLetters(w))) n++;
   return n;
@@ -86,8 +101,10 @@ function masterCandidateCount(nights, night, stolen) {
 // Used to verify the guarantee and to script the screenshot playthrough.
 // The letters a word needs can be stolen in any order across the nights,
 // so assigning them is a small backtracking search, not a fixed order.
-function planMasterRoute(nights, night, stolen) {
-  const finals = reachableFinalKeys(nights, night, stolen);
+// The search never plans through a filled alarm bar: every step's vault
+// must leave the crew uncaught.
+function planMasterRoute(nights, night, stolen, alarm = 0) {
+  const finals = reachableFinalKeys(nights, night, stolen, alarm);
   for (const target of D.words5) {
     if (!finals.has(D.sortedLetters(target))) continue;
     const need = [...target];
@@ -95,13 +112,13 @@ function planMasterRoute(nights, night, stolen) {
       const i = need.indexOf(ch);
       if (i >= 0) need.splice(i, 1);
     }
-    const steps = assignLetters(nights, night, need);
+    const steps = assignLetters(nights, night, need, alarm);
     if (steps) return { steps, masterWord: target };
   }
   return null;
 }
 
-function assignLetters(nights, n, need) {
+function assignLetters(nights, n, need, alarm) {
   if (n >= nights.length) return need.length === 0 ? [] : null;
   // Quieter vaults first, so the route this finds is one a careful crew
   // can actually survive: the guarantee is a route that does not, by
@@ -109,11 +126,13 @@ function assignLetters(nights, n, need) {
   const pair = [nights[n].a, nights[n].b].sort((x, y) => tierOf(x).alarm - tierOf(y).alarm);
   for (const ch of new Set(need)) {
     for (const vault of pair) {
+      const na = alarm + tierOf(vault).alarm;
+      if (na >= ALARM_MAX) continue;
       const words = D.exitsOf(vault).get(ch) ?? [];
       if (words.length === 0) continue;
       const rest = need.slice();
       rest.splice(rest.indexOf(ch), 1);
-      const tail = assignLetters(nights, n + 1, rest);
+      const tail = assignLetters(nights, n + 1, rest, na);
       if (tail) return [{ night: n, vault, letter: ch, word: words[0] }, ...tail];
     }
   }
@@ -132,10 +151,10 @@ const ROUTE_ALARM_MAX = 10;
 
 function generateRun(seed) {
   const rng = WH.createRng(seed);
-  // The hidden master word: a fairly common 5-letter word whose letters can
-  // each be sourced from at least a handful of vaults.
-  const targets = D.words5.filter(
-    (w) => D.levelOf5(w) <= 35 && [...new Set(w)].every((ch) => (vaultsByStealable.get(ch) ?? []).length >= 8),
+  // The hidden master word: one of the common presentation words, whose
+  // letters can each be sourced from at least a handful of vaults.
+  const targets = D.vaultWords.filter(
+    (w) => [...new Set(w)].every((ch) => (vaultsByStealable.get(ch) ?? []).length >= 8),
   );
   let best = null;
   for (let attempt = 0; attempt < 40; attempt++) {
@@ -175,6 +194,7 @@ function generateRun(seed) {
 WH.vaults = {
   POOL,
   TIERS,
+  ALARM_MAX,
   tierOf,
   generateRun,
   masterCandidateCount,

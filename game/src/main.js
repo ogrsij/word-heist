@@ -1,7 +1,8 @@
 // main.js — boot the game, and (for the maker's own screenshots) drive a
 // seeded run to a chosen screen when the page is opened with
 // ?shot=<screen>&seed=<seed>. The states are real states of the real game,
-// reached by playing it through its own controls.
+// reached by playing it through its own controls — the crack shot holds
+// on the success banner exactly as a player's screen does.
 (function (WH) {
 'use strict';
 
@@ -9,7 +10,7 @@ WH.ui.boot();
 
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
-const seed = params.get('seed') ?? '7';
+const seed = params.get('seed') ?? '151';
 
 if (shot === 'howto') {
   WH.ui.showHowto();
@@ -17,28 +18,27 @@ if (shot === 'howto') {
   WH.ui.startRun(seed);
   const state = WH.ui.getState();
   const route = WH.vaults.planMasterRoute(state.run.nights, 0, []);
-  const playStep = (step) => {
+  // Play a route step with the best-paying word that step's letter opens.
+  const playStep = (step, moveOn) => {
     const pair = state.run.nights[step.night];
     WH.ui.chooseVault(pair.a === step.vault ? 'a' : 'b');
-    WH.ui.crackWith(step.letter, step.word);
+    const offer = WH.game.vaultOffer(step.vault);
+    const words = offer.exits.get(step.letter);
+    const word = words.reduce((a, b) => (WH.game.wordScore4(b) > WH.game.wordScore4(a) ? b : a), words[0]);
+    WH.ui.crackWith(step.letter, word);
+    if (moveOn) WH.ui.continueCrack();
   };
   if (shot === 'choice') {
     // Two nights in, on the third night's choice, key partly collected.
-    playStep(route.steps[0]);
-    playStep(route.steps[1]);
+    playStep(route.steps[0], true);
+    playStep(route.steps[1], true);
   } else if (shot === 'crack') {
-    // One night in; on night two, the route letter is stolen and the
-    // first two letters of the escape word are already placed.
-    playStep(route.steps[0]);
-    const step = route.steps[1];
-    const pair = state.run.nights[step.night];
-    WH.ui.chooseVault(pair.a === step.vault ? 'a' : 'b');
-    WH.ui.stealLetter(step.letter);
-    WH.ui.placeLetter(step.word[0]);
-    WH.ui.placeLetter(step.word[1]);
+    // The first vault, cracked: the success banner over the open door,
+    // the loot banked, the stolen letter already in the key panel.
+    playStep(route.steps[0], false);
   } else if (shot === 'perfect') {
     // The whole route, played clean: the result screen of a perfect heist.
-    for (const step of route.steps) playStep(step);
+    for (const step of route.steps) playStep(step, true);
     WH.ui.masterWith(route.masterWord);
   }
 }
