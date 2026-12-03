@@ -18,13 +18,20 @@ if (shot === 'howto') {
   WH.ui.startRun(seed);
   const state = WH.ui.getState();
   const route = WH.vaults.planMasterRoute(state.run.nights, 0, []);
-  // Play a route step with the best-paying word that step's letter opens.
+  // Play a route step with the commonest word that step's letter opens
+  // (lowest SCOWL level; best score breaks ties), so the dossier
+  // screenshots show the game in everyday words, not obscurities.
   const playStep = (step, moveOn) => {
     const pair = state.run.nights[step.night];
     WH.ui.chooseVault(pair.a === step.vault ? 'a' : 'b');
     const offer = WH.game.vaultOffer(step.vault);
     const words = offer.exits.get(step.letter);
-    const word = words.reduce((a, b) => (WH.game.wordScore4(b) > WH.game.wordScore4(a) ? b : a), words[0]);
+    const word = words.reduce((a, b) => {
+      const la = WH.dictionary.levelOf4(a);
+      const lb = WH.dictionary.levelOf4(b);
+      if (lb !== la) return lb < la ? b : a;
+      return WH.game.wordScore4(b) > WH.game.wordScore4(a) ? b : a;
+    }, words[0]);
     WH.ui.crackWith(step.letter, word);
     if (moveOn) WH.ui.continueCrack();
   };

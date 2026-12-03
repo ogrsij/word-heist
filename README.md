@@ -51,9 +51,10 @@ Design notes for the curious (and the judges):
   obscurity; answers may be any of 4,371 five-letter and 3,112
   four-letter words from SCOWL 2020.12.07 (Copyright 2000–2020 Kevin
   Atkinson, used under its permissive licence — credit also in the
-  game's How to Play). A short explicit blocklist of profanity and
-  slurs was removed from the game entirely. Every vault word offers at
-  least three stealable letters and four ways out.
+  game's How to Play, and the full licence text is in
+  `SCOWL-LICENSE.txt` in this repo). A short explicit blocklist of
+  profanity and slurs was removed from the game entirely. Every vault
+  word offers at least three stealable letters and four ways out.
 - Mouse and keyboard throughout, no network, no accounts, no assets:
   the whole game is the static page under `game/`, dressed in 1920s
   art deco — sunbursts, stepped gold rules, and a vault door that
